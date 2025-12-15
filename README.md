@@ -143,3 +143,10 @@ Web-Optimizer/
 │   │   ├── OptimizationMap.jsx  # Leaflet Visualization
 │   │   └── App.jsx        # Main UI
 └── README.md
+
+## 🔗 References & Credits
+
+This project relies on these excellent open-source libraries:
+
+* **Routing Engine:** [OSRM Backend](https://github.com/Project-OSRM/osrm-backend) - High-performance routing engine for shortest paths in road networks.
+* **Optimization Solver:** [Google OR-Tools](https://github.com/google/or-tools) - Software suite for combinatorial optimization (VRP, TSP, etc.).
