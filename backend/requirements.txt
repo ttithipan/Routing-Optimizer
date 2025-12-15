@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+ortools
+openrouteservice
+pydantic
+requests
+numpy
+pytest
+python-multipart

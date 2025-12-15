@@ -1,0 +1,14 @@
+# Python junk
+__pycache__/
+*.py[cod]
+
+# Map
+osrm/osrm_data/
+
+# Virtual Environment
+venv/
+.env
+
+# IDE settings
+.vscode/
+.idea/
