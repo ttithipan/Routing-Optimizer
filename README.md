@@ -1,5 +1,8 @@
 # Web-Optimizer: Logistic Optimization Platform
-![Project Demo](assets/demo-p-median.png)
+Demo P-median:
+![P-Median Demo](assets/demo-p-median.png)
+Demo VRP:
+![VRP Demo](assets/demo-vrp.png)
 A full-stack web application for solving logistic optimization problems (P-Median, VRP) using real-world road network data.
 
 **Key Features:**
