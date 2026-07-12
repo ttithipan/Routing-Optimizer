@@ -3,6 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List
 import numpy as np
+from dotenv import load_dotenv
+
+load_dotenv()  # Load .env file from current directory
 
 
 # Import your modules
@@ -20,6 +23,8 @@ origins = [
     "http://127.0.0.1:3000",      # Alternative React localhost
     "http://localhost:8000",      # FastAPI default port
     "http://127.0.0.1:8000",      # Alternative FastAPI localhost
+    "https://routing.shoveitin.me",
+    "http://routing.shoveitin.me",
 ]
 
 app.add_middleware(
@@ -68,7 +73,7 @@ async def optimize(data: OptimizationRequest):
     matrix = get_distance_matrix(origins=cust_dicts, destinations=fac_dicts)
     
     if matrix is None:
-        raise HTTPException(status_code=500, detail="Could not connect to OSRM Server")
+        raise HTTPException(status_code=500, detail="Could not connect to Routing Service. Is ORS_API_KEY set?")
 
     # Step B: Convert to NumPy for the Solver
     # OSRM returns a list of lists, which fits perfectly into NumPy
@@ -136,7 +141,7 @@ async def optimize_sweep(data: SweepRequest):
     matrix = get_distance_matrix(origins=cust_dicts, destinations=fac_dicts)
     
     if matrix is None:
-        raise HTTPException(status_code=500, detail="Could not connect to OSRM Server")
+        raise HTTPException(status_code=500, detail="Could not connect to Routing Service. Is ORS_API_KEY set?")
 
     cost_matrix = np.array(matrix)
 
@@ -205,7 +210,7 @@ async def optimize_vrp(data: VRPRequest):
 
 
     if matrix is None:
-        raise HTTPException(status_code=500, detail="Could not connect to OSRM")
+        raise HTTPException(status_code=500, detail="Could not connect to Routing Service. Is ORS_API_KEY set?")
 
     # Step C: Solve
     capacities = [data.vehicle_capacity] * data.n_vehicles

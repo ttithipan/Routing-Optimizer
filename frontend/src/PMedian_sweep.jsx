@@ -134,7 +134,7 @@ const PMedian_Sweep = () => {
     };
 
     try {
-      const response = await axios.post('http://127.0.0.1:8000/optimize/p-median/gps-sweep', payload);
+      const response = await axios.post('/api/optimize/p-median/gps-sweep', payload);
       setResult(response.data);
     } catch (error) {
       console.error("Error:", error);

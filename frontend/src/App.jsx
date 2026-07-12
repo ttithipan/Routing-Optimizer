@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PMedian from './PMedian.jsx';
-import PMedian_Sweep from './PMedian_Sweep.jsx';
+import PMedian_Sweep from './PMedian_sweep.jsx';
 import VRP from './Vrp.jsx';
 import Button from '@mui/material/Button';
 

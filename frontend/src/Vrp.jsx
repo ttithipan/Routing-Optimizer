@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet-polylinedecorator';
 import styles from './PMedian.module.css';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -30,6 +31,46 @@ const MapEvents = ({ onMapClick }) => {
     onMapClick(e.latlng);
   });
   return null;
+};
+
+// --- Route with Arrows (like P-Median) ---
+const RouteWithArrow = ({ positions, color, children }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!map || !positions) return;
+
+    const arrowPattern = {
+      offset: '5%',
+      repeat: '100px',
+      symbol: L.Symbol.arrowHead({
+        pixelSize: 12,
+        polygon: false,
+        pathOptions: { 
+          stroke: true, 
+          color: color, 
+          weight: 3 
+        }
+      })
+    };
+
+    const decorator = L.polylineDecorator(positions, {
+      patterns: [arrowPattern]
+    }).addTo(map);
+
+    return () => {
+      map.removeLayer(decorator);
+    };
+  }, [map, positions, color]);
+
+  return (
+    <Polyline 
+      positions={positions} 
+      pathOptions={{ color: color, weight: 4, opacity: 0.6 }}
+    >
+      {children}
+    </Polyline>
+  );
 };
 
 const VRP = () => {
@@ -177,7 +218,7 @@ const VRP = () => {
     };
 
     try {
-      const response = await axios.post('http://127.0.0.1:8000/optimize/vrp/gps', payload);
+      const response = await axios.post('/api/optimize/vrp/gps', payload);
       setResult(response.data);
     } catch (error) {
       console.error("Error:", error);
@@ -395,25 +436,23 @@ const VRP = () => {
             ))}
 
             {result && result.routes.map((route, idx) => {
-                // 1. Access the correct nested property
-                // 2. Flip the coordinates from [Lon, Lat] to [Lat, Lon] for Leaflet
+                // Flip coordinates from [Lon, Lat] to [Lat, Lon] for Leaflet
                 const routeCoordinates = route.route_geometry.coordinates.map(coord => [coord[1], coord[0]]);
 
-                // 3. (Optional) Generate a unique color per route so you can distinguish vehicles
                 const routeColor = ['blue', 'red', 'green', 'purple', 'orange'][idx % 5];
 
                 return (
-                    <Polyline 
+                    <RouteWithArrow 
                         key={`route-${idx}`} 
                         positions={routeCoordinates} 
-                        pathOptions={{ color: routeColor, weight: 4, opacity: 0.8 }} 
+                        color={routeColor}
                     >
                         <Popup>
                             <b>Vehicle {route.vehicle_id}</b><br/>
                             Load: {route.load || 'N/A'}<br/>
                             Stops: {route.stops.length}
                         </Popup>
-                    </Polyline>
+                    </RouteWithArrow>
                 );
             })}
         </MapContainer>

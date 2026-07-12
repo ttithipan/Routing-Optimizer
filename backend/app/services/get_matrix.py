@@ -1,91 +1,106 @@
+import os
 import requests
 from typing import List
 
-OSRM_URL = "http://localhost:5000"
+# OpenRouteService API - get free key at https://openrouteservice.org/
+ORS_API_KEY = os.environ.get("ORS_API_KEY", "")
+ORS_BASE_URL = "https://api.openrouteservice.org"
 
 def get_distance_matrix(origins: List[dict], destinations: List[dict] = None, tolerance_meters: int = 99999999):
     """
-    Fetches matrix from OSRM.
-    tolerance_meters: Max distance to search for a road (snapping radius).
+    Fetches drive-time distance matrix from OpenRouteService.
     """
-    
-    # 1. Prepare Coordinates
-    origin_coords = [f"{loc['lng']},{loc['lat']}" for loc in origins]
-    
+    if not ORS_API_KEY:
+        print("ERROR: ORS_API_KEY environment variable not set!")
+        return None
+
+    # Prepare coordinates in [[lng, lat], ...] format
+    origin_coords = [[loc['lng'], loc['lat']] for loc in origins]
+
     if destinations is None:
-        # VRP Case
-        all_coords = origin_coords
-        sources_str = "" 
-        destinations_str = ""
+        # VRP Case: square matrix of all origins
+        locations = origin_coords
+        sources = list(range(len(origin_coords)))
+        destinations_idx = sources
     else:
-        # P-Median Case
-        dest_coords = [f"{loc['lng']},{loc['lat']}" for loc in destinations]
-        all_coords = origin_coords + dest_coords
-        
-        # Calculate indices
-        num_origins = len(origin_coords)
-        num_dests = len(dest_coords)
-        
-        src_indices = ";".join(map(str, range(0, num_origins)))
-        dst_indices = ";".join(map(str, range(num_origins, num_origins + num_dests)))
-        
-        sources_str = f"&sources={src_indices}"
-        destinations_str = f"&destinations={dst_indices}"
+        # P-Median Case: origins → destinations
+        dest_coords = [[loc['lng'], loc['lat']] for loc in destinations]
+        locations = origin_coords + dest_coords
+        sources = list(range(len(origin_coords)))
+        destinations_idx = list(range(len(origin_coords), len(origin_coords) + len(dest_coords)))
 
-    # 2. Build "Radiuses" String (The Snapping Tolerance)
-    # We must provide one radius value per coordinate.
-    # If we have 10 coordinates, we need "1000;1000;1000..." (10 times)
-    total_points = len(all_coords)
-    radiuses_list = [str(tolerance_meters)] * total_points
-    radiuses_str = "&radiuses=" + ";".join(radiuses_list)
-
-    # 3. Build the URL
-    coords_string = ";".join(all_coords)
+    url = f"{ORS_BASE_URL}/v2/matrix/driving-car"
     
-    # Add radiuses_str to the URL
-    request_url = (
-        f"{OSRM_URL}/table/v1/driving/{coords_string}"
-        f"?annotations=distance{sources_str}{destinations_str}{radiuses_str}"
-    )
+    headers = {
+        "Authorization": ORS_API_KEY,
+        "Content-Type": "application/json"
+    }
 
-    # 4. Call Docker
+    body = {
+        "locations": locations,
+        "sources": sources,
+        "destinations": destinations_idx,
+        "metrics": ["distance"],
+        "units": "m"
+    }
+
     try:
-        response = requests.get(request_url)
+        response = requests.post(url, json=body, headers=headers, timeout=60)
         data = response.json()
 
-        if data['code'] != 'Ok':
-            # This happens if a point is further than 'tolerance_meters' from any road
-            print(f"OSRM Logic Error: {data['code']} - Check if points are near roads")
+        if "error" in data:
+            print(f"ORS Error: {data['error']}")
             return None
 
-        matrix_floats = data['distances']
-        matrix_ints = [[int(dist) for dist in row] for row in matrix_floats]
+        matrix_floats = data.get('distances', [])
+        if not matrix_floats:
+            print("ORS returned empty matrix")
+            return None
+
+        matrix_ints = [[int(dist) if dist is not None else 999999999 for dist in row] for row in matrix_floats]
         return matrix_ints
 
     except Exception as e:
-        print(f"Connection Error: {e}")
+        print(f"ORS Connection Error: {e}")
         return None
-    
+
+
 def get_route_shape(origin: dict, destination: dict):
     """
-    Fetches the detailed road path (GeoJSON) between two points.
+    Fetches the detailed road path (GeoJSON) between two points from ORS.
     """
-    coords = f"{origin['lng']},{origin['lat']};{destination['lng']},{destination['lat']}"
-    
-    # We use the 'route' service, NOT 'table'
-    # overview=full: returns the highest resolution path
-    # geometries=geojson: returns standard GeoJSON format (easy for React)
-    url = f"{OSRM_URL}/route/v1/driving/{coords}?overview=full&geometries=geojson"
-    
+    if not ORS_API_KEY:
+        print("ERROR: ORS_API_KEY environment variable not set!")
+        return None
+
+    url = f"{ORS_BASE_URL}/v2/directions/driving-car/geojson"
+
+    headers = {
+        "Authorization": ORS_API_KEY,
+        "Content-Type": "application/json"
+    }
+
+    body = {
+        "coordinates": [
+            [origin['lng'], origin['lat']],
+            [destination['lng'], destination['lat']]
+        ]
+    }
+
     try:
-        response = requests.get(url)
+        response = requests.post(url, json=body, headers=headers, timeout=30)
         data = response.json()
-        
-        if data['code'] != 'Ok':
+
+        if "error" in data:
+            print(f"ORS Route Error: {data['error']}")
             return None
-            
-        # The geometry is inside the first route
-        return data['routes'][0]['geometry']
-        
-    except Exception:
+
+        features = data.get('features', [])
+        if not features:
+            return None
+
+        return features[0]['geometry']
+
+    except Exception as e:
+        print(f"ORS Route Error: {e}")
         return None

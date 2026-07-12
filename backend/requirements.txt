@@ -7,3 +7,4 @@ requests
 numpy
 pytest
 python-multipart
+python-dotenv
