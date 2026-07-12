@@ -28,32 +28,45 @@ function App() {
       <nav style={{ 
         background: '#333', 
         color: 'white', 
-        padding: '15px 20px', 
+        padding: '10px 20px', 
         display: 'flex', 
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '8px'
       }}>
-        <h1 style={{ margin: 0, fontSize: '20px' }}>Web-Optimizer</h1>
-        
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <Button 
-            onClick={() => setActiveModule('p-median')}
-            style={navButtonStyle(activeModule === 'p-median')}
-          >
-            P-Median Problem
-          </Button>
-          <Button 
-            onClick={() => setActiveModule('p-median-sweep')}
-            style={navButtonStyle(activeModule === 'p-median-sweep')}
-          >
-            P-Median Problem - Sweep
-          </Button>
-          <Button 
-            onClick={() => setActiveModule('vrp')}
-            style={navButtonStyle(activeModule === 'vrp')}
-          >
-            Vehicle Routing Problem
-          </Button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <h1 style={{ margin: 0, fontSize: '20px' }}>Routing Optimizer</h1>
+          
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Button 
+              onClick={() => setActiveModule('p-median')}
+              style={navButtonStyle(activeModule === 'p-median')}
+              size="small"
+            >
+              P-Median
+            </Button>
+            <Button 
+              onClick={() => setActiveModule('p-median-sweep')}
+              style={navButtonStyle(activeModule === 'p-median-sweep')}
+              size="small"
+            >
+              P-Median Sweep
+            </Button>
+            <Button 
+              onClick={() => setActiveModule('vrp')}
+              style={navButtonStyle(activeModule === 'vrp')}
+              size="small"
+            >
+              VRP
+            </Button>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: '#aaa' }}>
+          <span>by <a href="https://github.com/ttithipan" target="_blank" rel="noopener" style={{ color: '#4da6ff', textDecoration: 'none' }}>ttithipan</a></span>
+          <a href="https://linkedin.com/in/ttithipan" target="_blank" rel="noopener" style={{ color: '#888', textDecoration: 'none' }}>LinkedIn</a>
+          <a href="https://github.com/ttithipan/Routing-Optimizer" target="_blank" rel="noopener" style={{ color: '#888', textDecoration: 'none' }}>GitHub</a>
         </div>
       </nav>
 
@@ -71,11 +84,12 @@ const navButtonStyle = (isActive) => ({
   background: isActive ? '#007bff' : 'transparent',
   color: 'white',
   border: '1px solid #555',
-  padding: '8px 16px',
+  padding: '4px 12px',
   cursor: 'pointer',
   borderRadius: '4px',
   fontWeight: isActive ? 'bold' : 'normal',
-  transition: 'background 0.2s'
+  transition: 'background 0.2s',
+  fontSize: '13px'
 });
 
 export default App;
